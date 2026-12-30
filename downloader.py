@@ -89,7 +89,8 @@ def downloader(list):
         response = request.get(url)
 
         if not response:
-            log.error(f"获取帖子信息失败，ID：{id}，返回：{response.content}")
+            content = response.content if response is not None else None
+            log.error(f"获取帖子信息失败，ID：{id}，返回：{content}")
             console.print(f"[bold red]无法获取此信息，请稍后手动下载对应章节(章节话数为每话下载输出的帖子ID)[/]")
             break
         soup = BeautifulSoup(response.text, "html.parser")
@@ -98,6 +99,11 @@ def downloader(list):
             with console.status("[bold yellow]抱歉，bbs拦截请求，正在等待10秒重试中..."):
                 time.sleep(10)
                 response = request.get(url)
+            if not response:
+                content = response.content if response is not None else None
+                log.error(f"重试获取帖子信息失败，ID：{id}，返回：{content}")
+                console.print(f"[bold red]无法获取此信息，请稍后手动下载对应章节(章节话数为每话下载输出的帖子ID)[/]")
+                break
         log.info(f"获取帖子信息成功，ID：{id}，返回：{response.content}")
         data = response.json()['Variables']['postlist'][0]
 
